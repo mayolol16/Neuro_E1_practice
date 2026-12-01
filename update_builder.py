@@ -700,6 +700,26 @@ exam4_quiz2_categories = [
 exam4_quiz2_json_data_str = json.dumps(exam4_quiz2_questions, ensure_ascii=False)
 exam4_quiz2_categories_json_str = json.dumps(exam4_quiz2_categories, ensure_ascii=False)
 
+# Load Exam 4 Step 1-Style (180 Questions, 9 Topics, shape-balanced)
+exam4_step1_180_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exam4_step1_180_questions.json')
+with open(exam4_step1_180_path, 'r', encoding='utf-8') as f:
+    exam4_step1_180_questions = json.load(f)
+
+exam4_step1_180_categories = [
+    'Ego & Defense Mechanisms',
+    'OCD & Related Disorders',
+    'Trauma & Stressor-Related Disorders',
+    'Anxiety Disorders',
+    'Anxiolytic & Hypnotic Medications',
+    'Depressive Disorders',
+    'Antidepressant Drugs',
+    'Suicide & Risk Assessment',
+    'Eating Disorders'
+]
+
+exam4_step1_180_json_data_str = json.dumps(exam4_step1_180_questions, ensure_ascii=False)
+exam4_step1_180_categories_json_str = json.dumps(exam4_step1_180_categories, ensure_ascii=False)
+
 # Exam 3 In House c2 (In House c2: 100 Questions)
 exam3_inhouse_c2_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exam3_inhouse_c2_questions.json')
 with open(exam3_inhouse_c2_path, 'r', encoding='utf-8') as f:
@@ -4207,6 +4227,8 @@ html_template = """<!DOCTYPE html>
     const exam4InHouse150Categories = """ + exam4_inhouse_150_categories_json_str + """;
     const rawExam4Quiz2Questions = """ + exam4_quiz2_json_data_str + """;
     const exam4Quiz2Categories = """ + exam4_quiz2_categories_json_str + """;
+    const rawExam4Step1180Questions = """ + exam4_step1_180_json_data_str + """;
+    const exam4Step1180Categories = """ + exam4_step1_180_categories_json_str + """;
 
 
     // ACTIVE TRACK: 'focused_zen' (320 Qs from Study Guide), 'exam' (125 Qs), or 'zen' (320 Qs)
@@ -4446,12 +4468,19 @@ html_template = """<!DOCTYPE html>
           icon: '🧪',
           badge: '9 Topics • IMC535',
           type: 'exam4'
+        },
+        {
+          id: 'exam4_step1_180',
+          label: 'Step 1-Style (180 Qs)',
+          icon: '⚡',
+          badge: '9 Topics • Vignettes',
+          type: 'exam4'
         }
       ]
     };
 
     function isExam4Track(track) {
-      return track === 'exam4' || track === 'exam4_psych_practice' || track === 'exam4_inhouse_150' || track === 'exam4_quiz2' || (Boolean(track) && track.startsWith('exam4_'));
+      return track === 'exam4' || track === 'exam4_psych_practice' || track === 'exam4_inhouse_150' || track === 'exam4_quiz2' || track === 'exam4_step1_180' || (Boolean(track) && track.startsWith('exam4_'));
     }
 
     function isExam3Track(track) {
@@ -4467,6 +4496,7 @@ html_template = """<!DOCTYPE html>
     }
 
     function getCategoriesForTrack() {
+      if (currentTrack === 'exam4_step1_180') return exam4Step1180Categories;
       if (currentTrack === 'exam4_quiz2') return exam4Quiz2Categories;
       if (currentTrack === 'exam4_inhouse_150') return exam4InHouse150Categories;
       if (isExam4Track(currentTrack)) return exam4PsychCategories;
@@ -4830,7 +4860,16 @@ html_template = """<!DOCTYPE html>
 
       timerDisplay.classList.remove('zen', 'focused-zen', 'inhouse', 'exam2', 'exam3', 'exam4');
 
-      if (currentTrack === 'exam4_quiz2') {
+      if (currentTrack === 'exam4_step1_180') {
+        zenTray.style.display = 'flex';
+        trayIcon.textContent = '⚡';
+        trayLabelText.textContent = 'Step 1 Topics:';
+        trackTag.style.display = 'inline-block';
+        trackTag.className = 'q-track-tag exam4';
+        trackTag.textContent = '⚡ Step 1-Style (180 Qs)';
+        timerDisplay.classList.add('exam4');
+        sidebarTitle.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/></svg> Step 1 Topics (9)`;
+      } else if (currentTrack === 'exam4_quiz2') {
         zenTray.style.display = 'flex';
         trayIcon.textContent = '🧪';
         trayLabelText.textContent = 'Quiz 2 Topics:';
@@ -5082,7 +5121,9 @@ html_template = """<!DOCTYPE html>
       updateOverallStats();
       renderCurrentQuestion();
 
-      const toastMsg = currentTrack === 'exam4_quiz2'
+      const toastMsg = currentTrack === 'exam4_step1_180'
+        ? 'Exam 4: Loaded ⚡ Step 1-Style (180 Qs - 9 Topics)'
+        : currentTrack === 'exam4_quiz2'
         ? 'Exam 4: Loaded 🧪 Quiz 2 Mode (120 Qs - 9 Topics)'
         : currentTrack === 'exam4_inhouse_150'
         ? 'Exam 4: Loaded 📝 In-House E4 (150 Qs - 5 Parts)'
@@ -5140,6 +5181,7 @@ html_template = """<!DOCTYPE html>
 
     // Centralized storage prefix resolver ensuring 100% consistency across all tracks
     function getStoragePrefix(track = currentTrack) {
+      if (track === 'exam4_step1_180') return 'usmle_exam4_step1_180_';
       if (track === 'exam4_quiz2') return 'usmle_exam4_quiz2_';
       if (track === 'exam4_inhouse_150') return 'usmle_exam4_inhouse_150_';
       if (isExam4Track(track)) return 'usmle_exam4_psych_';
@@ -5174,7 +5216,9 @@ html_template = """<!DOCTYPE html>
       const storagePrefix = getStoragePrefix(currentTrack);
       let rawData = rawExamQuestions;
 
-      if (currentTrack === 'exam4_quiz2') {
+      if (currentTrack === 'exam4_step1_180') {
+        rawData = rawExam4Step1180Questions;
+      } else if (currentTrack === 'exam4_quiz2') {
         rawData = rawExam4Quiz2Questions;
       } else if (currentTrack === 'exam4_inhouse_150') {
         rawData = rawExam4InHouse150Questions;
@@ -6187,7 +6231,9 @@ html_template = """<!DOCTYPE html>
       document.getElementById('reportCorrectCount').textContent = totalCorrect.toString();
       document.getElementById('reportIncorrectCount').textContent = totalIncorrect.toString();
 
-      const reportTitle = currentTrack === 'exam4_quiz2'
+      const reportTitle = currentTrack === 'exam4_step1_180'
+        ? '⚡ Exam 4 Step 1-Style (180 Qs) Score Report'
+        : currentTrack === 'exam4_quiz2'
         ? '🧪 Exam 4 Quiz 2 Mode (120 Qs) Score Report'
         : currentTrack === 'exam4_inhouse_150'
         ? '📝 Exam 4 In-House Practice (150 Qs) Score Report'
@@ -7726,7 +7772,9 @@ html_template = """<!DOCTYPE html>
 
       if (currentIndex > 0) {
         setTimeout(() => {
-          const trackLabel = currentTrack === 'exam4_quiz2'
+          const trackLabel = currentTrack === 'exam4_step1_180'
+            ? 'Exam 4 Step 1-Style (180 Qs)'
+            : currentTrack === 'exam4_quiz2'
             ? 'Exam 4 Quiz 2 Mode (120 Qs)'
             : currentTrack === 'exam4_inhouse_150'
             ? 'Exam 4 In-House E4 (150 Qs)'
