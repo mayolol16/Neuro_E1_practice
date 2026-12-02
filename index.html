@@ -262,6 +262,7 @@
       cursor: pointer !important;
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       white-space: nowrap;
+      min-width: 120px;
       max-width: 100%;
       overflow: hidden;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
@@ -3808,10 +3809,72 @@
     window.hideExam3 = hideExam3;
     window.toggleExam3 = toggleExam3;
 
+    function compactStorageSpace() {
+      try {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k) keys.push(k);
+        }
+        // 1. Remove redundant duplicate *_backup_state keys (primary *_state keys are preserved)
+        for (const k of keys) {
+          if (k.startsWith('usmle_') && k.endsWith('_backup_state')) {
+            localStorage.removeItem(k);
+          }
+        }
+        // 2. Strip untouched/unanswered placeholder entries from usmle_*_state keys (preserves 100% of answers, flags, strikes, highlights)
+        for (const k of keys) {
+          if (k.startsWith('usmle_') && k.endsWith('_state') && !k.endsWith('_backup_state')) {
+            try {
+              const raw = localStorage.getItem(k);
+              if (!raw) continue;
+              const parsed = JSON.parse(raw);
+              if (!parsed || typeof parsed !== 'object') continue;
+              const compact = {};
+              let trimmed = false;
+              for (const qId in parsed) {
+                const s = parsed[qId];
+                if (!s || typeof s !== 'object') continue;
+                const hasData = (s.selectedChoiceIndex !== null && s.selectedChoiceIndex !== undefined) ||
+                                Boolean(s.flagged) ||
+                                (Array.isArray(s.struckChoices) && s.struckChoices.length > 0) ||
+                                Boolean(s.stemHtml);
+                if (hasData) {
+                  compact[qId] = s;
+                } else {
+                  trimmed = true;
+                }
+              }
+              if (trimmed) {
+                localStorage.setItem(k, JSON.stringify(compact));
+              }
+            } catch (innerErr) {}
+          }
+        }
+      } catch (e) {}
+    }
+
+    function safeSetItem(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        // QuotaExceededError recovery: compact redundant/empty storage and retry once
+        compactStorageSpace();
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch (e2) {
+          console.warn('localStorage quota full for key:', key);
+          return false;
+        }
+      }
+    }
+
     function selectExam(examId) {
       closeBankDropdown();
       currentExam = examId;
-      localStorage.setItem('usmle_active_exam', currentExam);
+      safeSetItem('usmle_active_exam', currentExam);
 
       const headerLeft = document.querySelector('.header-left');
       if (headerLeft && headerLeft.scrollLeft !== 0) headerLeft.scrollLeft = 0;
@@ -3993,21 +4056,21 @@
 
       if (isExam4Track(newTrack)) {
         currentExam = 'exam4';
-        localStorage.setItem('usmle_exam4_active_bank', newTrack);
+        safeSetItem('usmle_exam4_active_bank', newTrack);
       } else if (isExam3Track(newTrack)) {
         currentExam = 'exam3';
-        localStorage.setItem('usmle_exam3_active_bank', newTrack);
+        safeSetItem('usmle_exam3_active_bank', newTrack);
       } else if (isExam2Track(newTrack)) {
         currentExam = 'exam2';
-        localStorage.setItem('usmle_exam2_active_bank', newTrack);
+        safeSetItem('usmle_exam2_active_bank', newTrack);
       } else {
         currentExam = 'exam1';
-        localStorage.setItem('usmle_exam1_active_bank', newTrack);
+        safeSetItem('usmle_exam1_active_bank', newTrack);
       }
-      localStorage.setItem('usmle_active_exam', currentExam);
+      safeSetItem('usmle_active_exam', currentExam);
 
       currentTrack = newTrack;
-      localStorage.setItem('usmle_active_track', currentTrack);
+      safeSetItem('usmle_active_track', currentTrack);
 
       // Reset any container scroll immediately
       const headerLeft = document.querySelector('.header-left');
@@ -4686,7 +4749,7 @@
         }
       } catch (e) {}
 
-      // Non-destructive update: never wipe existing answered questions with null
+      // Non-destructive update: only persist answered, flagged, struck, or highlighted questions
       for (const qId in userState) {
         const s = userState[qId];
         if (s.selectedChoiceIndex !== null || s.flagged || (s.struckChoices && s.struckChoices.size > 0) || s.stemHtml) {
@@ -4698,27 +4761,17 @@
             shuffledOptions: s.shuffledOptions,
             stemHtml: s.stemHtml
           };
-        } else if (!mergedState[qId]) {
-          mergedState[qId] = {
-            selectedChoiceIndex: null,
-            isCorrect: null,
-            flagged: false,
-            struckChoices: [],
-            shuffledOptions: s.shuffledOptions,
-            stemHtml: null
-          };
         }
       }
 
-      localStorage.setItem(storagePrefix + 'state', JSON.stringify(mergedState));
-      localStorage.setItem(storagePrefix + 'backup_state', JSON.stringify(mergedState));
-      localStorage.setItem(storagePrefix + 'current_index', currentIndex);
-      localStorage.setItem(storagePrefix + 'timer_seconds', timerSeconds);
+      safeSetItem(storagePrefix + 'state', JSON.stringify(mergedState));
+      safeSetItem(storagePrefix + 'current_index', String(currentIndex));
+      safeSetItem(storagePrefix + 'timer_seconds', String(timerSeconds));
 
       // Mirror exam2_sim to legacy usmle_exam2_state for seamless compatibility
       if (currentTrack === 'exam2_sim') {
-        localStorage.setItem('usmle_exam2_state', JSON.stringify(mergedState));
-        localStorage.setItem('usmle_exam2_current_index', currentIndex);
+        safeSetItem('usmle_exam2_state', JSON.stringify(mergedState));
+        safeSetItem('usmle_exam2_current_index', String(currentIndex));
       }
     }
 
@@ -6901,6 +6954,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      compactStorageSpace();
       checkVaultAccessOnLoad();
       const savedTheme = localStorage.getItem('usmle_exam_theme');
       if (savedTheme) {
