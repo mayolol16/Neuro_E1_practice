@@ -993,228 +993,219 @@ html_template = """<!DOCTYPE html>
     }
 
     /* ========================================================= */
-    /* EXAM BANK SLIDER & SCRUBBER                               */
+    /* EXAM MODE DROPDOWN                                        */
     /* ========================================================= */
-    .bank-slider-container {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
-      flex: 1;
-      max-width: 620px;
+    .bank-dropdown-wrap {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+      flex: 0 1 auto;
+      max-width: 320px;
+      z-index: 65;
     }
 
-    .bank-slider-arrow {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.7);
+    .bank-dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.75);
       border: 1px solid var(--border-color);
       color: var(--text-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      padding: 0;
-      transition: all 0.2s ease;
-      z-index: 5;
-    }
-
-    .bank-slider-arrow:hover:not(:disabled) {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-      transform: scale(1.08);
-    }
-
-    .bank-slider-arrow:disabled {
-      cursor: default;
-      opacity: 0.25;
-      pointer-events: none;
-    }
-
-    .bank-slider-viewport-wrap {
-      position: relative;
-      min-width: 0;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-      border-radius: 999px;
-    }
-
-    /* Gradient edge fades */
-    .bank-slider-viewport-wrap::before,
-    .bank-slider-viewport-wrap::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 16px;
-      pointer-events: none;
-      z-index: 4;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-    .bank-slider-viewport-wrap.can-scroll-left::before {
-      left: 0;
-      opacity: 1;
-      background: linear-gradient(90deg, var(--bg-secondary) 0%, rgba(0,0,0,0) 100%);
-    }
-    .bank-slider-viewport-wrap.can-scroll-right::after {
-      right: 0;
-      opacity: 1;
-      background: linear-gradient(270deg, var(--bg-secondary) 0%, rgba(0,0,0,0) 100%);
-    }
-
-    .bank-slider-viewport {
-      display: flex;
-      align-items: center;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      border-radius: 999px;
-      padding: 2px 0;
-      user-select: none;
-      width: 100%;
-    }
-    .bank-slider-viewport::-webkit-scrollbar {
-      display: none;
-    }
-
-    /* Track switcher tabs inside slider */
-    .track-switcher {
-      display: inline-flex;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 3px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* Bank Scrubber Slider */
-    .bank-scrubber-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 8px;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
-    .bank-scrubber-box svg {
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .bank-scrubber-box input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 65px;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 999px;
-      outline: none;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .bank-scrubber-box input[type="range"]:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .bank-scrubber-box input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: var(--accent);
-      cursor: pointer;
-      box-shadow: 0 0 6px var(--accent-glow);
-      transition: transform 0.15s ease;
-    }
-
-    .bank-scrubber-box input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.25);
-    }
-
-    .bank-scrubber-box input[type="range"]::-moz-range-thumb {
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: var(--accent);
-      cursor: pointer;
-      border: none;
-      box-shadow: 0 0 6px var(--accent-glow);
-    }
-
-    .bank-scrubber-badge {
-      font-size: 0.68rem;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
-    .track-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
       font-family: inherit;
       font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 12px;
+      font-weight: 700;
+      padding: 6px 12px;
       border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      cursor: pointer !important;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       white-space: nowrap;
-      flex-shrink: 0;
+      max-width: 100%;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      user-select: none;
     }
 
-    .track-btn:hover {
-      color: var(--text-main);
+    .bank-dropdown-trigger * {
+      pointer-events: none;
     }
 
-    .track-btn.active {
+    .bank-dropdown-trigger:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .bank-dropdown-trigger.open {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .bank-dropdown-trigger.active {
       background: var(--accent);
       color: #0f172a;
-      box-shadow: 0 2px 8px var(--accent-glow);
+      border-color: transparent;
     }
 
-    .track-btn.exam2-active {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.45);
-    }
-
-    .track-btn.inhouse-active {
+    .bank-dropdown-trigger.inhouse-active {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #ffffff;
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+      border-color: transparent;
     }
 
-    .track-btn.focused-zen-active {
+    .bank-dropdown-trigger.focused-zen-active {
       background: linear-gradient(135deg, #8b5cf6, #3b82f6);
       color: #ffffff;
-      box-shadow: 0 2px 10px rgba(139, 92, 246, 0.45);
+      border-color: transparent;
     }
 
-    .track-btn.zen-active {
+    .bank-dropdown-trigger.zen-active {
       background: linear-gradient(135deg, #10b981, #06b6d4);
       color: #ffffff;
-      box-shadow: 0 2px 10px var(--zen-glow);
+      border-color: transparent;
+    }
+
+    .bank-dropdown-trigger.exam2-active {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .bank-dropdown-trigger.exam3-active {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .bank-dropdown-trigger.exam4-active {
+      background: linear-gradient(135deg, #14b8a6, #0d9488);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .bank-dropdown-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bank-dropdown-chevron {
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+      opacity: 0.9;
+    }
+
+    .bank-dropdown-trigger.open .bank-dropdown-chevron {
+      transform: rotate(180deg);
+    }
+
+    .bank-dropdown-menu {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      min-width: 280px;
+      max-width: 360px;
+      max-height: min(78vh, 620px);
+      overflow-y: auto;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      backdrop-filter: blur(12px);
+    }
+
+    .bank-dropdown-menu.open {
+      display: flex;
+      animation: fadeIn 0.14s ease;
+    }
+
+    .bank-dropdown-header {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 5px 10px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 2px;
+    }
+
+    .bank-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bank-dropdown-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    [data-theme="light"] .bank-dropdown-item:hover {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.1);
+    }
+
+    .bank-dropdown-item.is-selected {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .bank-dropdown-item-icon {
+      font-size: 1.05rem;
+      flex-shrink: 0;
+      width: 22px;
+      text-align: center;
+    }
+
+    .bank-dropdown-item-body {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      gap: 1px;
+    }
+
+    .bank-dropdown-item-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bank-dropdown-item-sub {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bank-dropdown-item-check {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
     }
 
     .zen-pill-badge {
@@ -3789,29 +3780,15 @@ html_template = """<!DOCTYPE html>
 
       <div class="switcher-separator"></div>
 
-      <!-- Exam Banks Slider Container -->
-      <div class="bank-slider-container" id="bankSliderContainer">
-        <button class="bank-slider-arrow prev" id="bankSlidePrev" title="Slide banks left" onclick="slideBanks(-1)" aria-label="Slide Left">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      <!-- Exam Mode Dropdown -->
+      <div class="bank-dropdown-wrap" id="bankDropdownWrap">
+        <button type="button" class="bank-dropdown-trigger" id="bankDropdownTrigger" onclick="toggleBankDropdown(event)" aria-haspopup="listbox" aria-expanded="false" title="Switch question bank / mode">
+          <span id="bankDropdownIcon">📝</span>
+          <span class="bank-dropdown-label" id="bankDropdownLabel">Select Mode</span>
+          <svg class="bank-dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div class="bank-slider-viewport-wrap" id="bankSliderViewportWrap">
-          <div class="bank-slider-viewport" id="bankSliderViewport">
-            <div class="track-switcher" id="bankSwitcherContainer">
-              <!-- Dynamically rendered based on active Exam -->
-            </div>
-          </div>
-        </div>
-        <button class="bank-slider-arrow next" id="bankSlideNext" title="Slide banks right" onclick="slideBanks(1)" aria-label="Slide Right">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-
-        <!-- Interactive Range Scrubber Slider -->
-        <div class="bank-scrubber-box" id="bankScrubberBox" title="Slide or drag to select an exam bank">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
-          <input type="range" id="bankRangeSlider" min="0" max="6" value="0" step="1" oninput="onBankRangeSlide(this.value)" aria-label="Exam Bank Slider">
-          <span class="bank-scrubber-badge" id="bankScrubberBadge">1/7</span>
-        </div>
       </div>
+      <div class="bank-dropdown-menu" id="bankDropdownMenu" role="listbox" aria-label="Question Banks"></div>
 
       <div class="timer-box focused-zen" id="timerDisplay">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -4590,6 +4567,7 @@ html_template = """<!DOCTYPE html>
     window.toggleExam3 = toggleExam3;
 
     function selectExam(examId) {
+      closeBankDropdown();
       currentExam = examId;
       localStorage.setItem('usmle_active_exam', currentExam);
 
@@ -4626,182 +4604,140 @@ html_template = """<!DOCTYPE html>
     }
 
     /* ========================================================= */
-    /* EXAM BANK SLIDER & SCRUBBER LOGIC                         */
+    /* EXAM MODE DROPDOWN LOGIC                                  */
     /* ========================================================= */
     function getVisibleBanks() {
-      let banks = EXAM_BANKS[currentExam] || EXAM_BANKS.exam1;
-      return banks;
-    }
-
-    function slideBanks(direction) {
-      const viewport = document.getElementById('bankSliderViewport');
-      if (!viewport) return;
-      const amount = Math.max(160, Math.floor(viewport.clientWidth * 0.7));
-      viewport.scrollBy({ left: direction * amount, behavior: 'smooth' });
-      setTimeout(updateSliderArrows, 320);
-    }
-
-    function updateSliderArrows() {
-      const viewport = document.getElementById('bankSliderViewport');
-      const wrap = document.getElementById('bankSliderViewportWrap');
-      const prevBtn = document.getElementById('bankSlidePrev');
-      const nextBtn = document.getElementById('bankSlideNext');
-      if (!viewport || !prevBtn || !nextBtn) return;
-
-      const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-      if (maxScroll <= 4) {
-        prevBtn.style.display = 'none';
-        nextBtn.style.display = 'none';
-        if (wrap) {
-          wrap.classList.remove('can-scroll-left', 'can-scroll-right');
-        }
-      } else {
-        prevBtn.style.display = 'flex';
-        nextBtn.style.display = 'flex';
-        const atLeft = viewport.scrollLeft <= 4;
-        const atRight = viewport.scrollLeft >= maxScroll - 4;
-        prevBtn.disabled = atLeft;
-        nextBtn.disabled = atRight;
-        prevBtn.style.opacity = atLeft ? '0.25' : '1';
-        nextBtn.style.opacity = atRight ? '0.25' : '1';
-
-        if (wrap) {
-          wrap.classList.toggle('can-scroll-left', !atLeft);
-          wrap.classList.toggle('can-scroll-right', !atRight);
-        }
-      }
-    }
-
-    function onBankRangeSlide(val) {
-      const idx = parseInt(val, 10);
-      const banks = getVisibleBanks();
-      if (banks && banks[idx]) {
-        switchTrack(banks[idx].id);
-      }
-    }
-
-    function updateBankScrubber() {
-      const range = document.getElementById('bankRangeSlider');
-      const badge = document.getElementById('bankScrubberBadge');
-      const box = document.getElementById('bankScrubberBox');
-      if (!range || !badge || !box) return;
-
-      const banks = getVisibleBanks();
-      if (!banks || banks.length <= 1) {
-        box.style.display = 'none';
-        return;
-      }
-      box.style.display = 'inline-flex';
-      range.min = 0;
-      range.max = banks.length - 1;
-      const curIdx = banks.findIndex(b => b.id === currentTrack || (b.id === 'exam2_zen' && currentTrack === 'exam2'));
-      const activeIdx = curIdx >= 0 ? curIdx : 0;
-      range.value = activeIdx;
-      badge.textContent = `${activeIdx + 1}/${banks.length}`;
-    }
-
-    function centerActiveBankPill() {
-      const viewport = document.getElementById('bankSliderViewport');
-      const activeBtn = document.getElementById('trackBtn_' + currentTrack) ||
-                        (currentTrack === 'exam2' ? document.getElementById('trackBtn_exam2_zen') : null);
-      if (viewport && activeBtn) {
-        const btnLeft = activeBtn.offsetLeft;
-        const btnWidth = activeBtn.offsetWidth;
-        const vpWidth = viewport.clientWidth;
-        const targetScroll = btnLeft - (vpWidth / 2) + (btnWidth / 2);
-        viewport.scrollTo({ left: Math.max(0, targetScroll), behavior: 'auto' });
-      }
-      const headerLeft = document.querySelector('.header-left');
-      if (headerLeft && headerLeft.scrollLeft !== 0) headerLeft.scrollLeft = 0;
-      const header = document.querySelector('header.exam-header');
-      if (header && header.scrollLeft !== 0) header.scrollLeft = 0;
-      updateSliderArrows();
-      updateBankScrubber();
-    }
-
-    function initBankSliderEvents() {
-      const viewport = document.getElementById('bankSliderViewport');
-      if (!viewport || viewport.dataset.initialized) return;
-      viewport.dataset.initialized = 'true';
-
-      viewport.addEventListener('wheel', (e) => {
-        if (Math.abs(e.deltaX) > 0) return;
-        if (Math.abs(e.deltaY) > 0) {
-          e.preventDefault();
-          viewport.scrollLeft += e.deltaY * 0.75;
-          updateSliderArrows();
-        }
-      }, { passive: false });
-
-      let isDown = false;
-      let startX = 0;
-      let scrollLeftStart = 0;
-
-      viewport.addEventListener('mousedown', (e) => {
-        if (e.target.closest('.track-btn')) return;
-        isDown = true;
-        startX = e.pageX - viewport.offsetLeft;
-        scrollLeftStart = viewport.scrollLeft;
-      });
-
-      window.addEventListener('mouseup', () => { isDown = false; });
-      window.addEventListener('mouseleave', () => { isDown = false; });
-
-      viewport.addEventListener('mousemove', (e) => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - viewport.offsetLeft;
-        const walk = (x - startX) * 1.5;
-        viewport.scrollLeft = scrollLeftStart - walk;
-        updateSliderArrows();
-      });
-
-      viewport.addEventListener('scroll', updateSliderArrows, { passive: true });
-      window.addEventListener('resize', () => {
-        updateSliderArrows();
-        centerActiveBankPill();
-      });
-    }
-
-    window.slideBanks = slideBanks;
-    window.onBankRangeSlide = onBankRangeSlide;
-
-    function renderBankSwitcher() {
-      const container = document.getElementById('bankSwitcherContainer');
-      if (!container) return;
-      container.innerHTML = '';
-
       let banks = EXAM_BANKS[currentExam] || EXAM_BANKS.exam1;
       if (currentExam === 'exam3' && !isExam3Unlocked()) {
         banks = banks.filter(b => isExam3BaseTrack(b.id));
       }
-      banks.forEach(b => {
-        const btn = document.createElement('button');
-        btn.id = 'trackBtn_' + b.id;
-        const isActive = (currentTrack === b.id || (b.id === 'exam2_zen' && currentTrack === 'exam2'));
-        let activeClass = '';
-        if (isActive) {
-          if (b.type === 'sim') activeClass = ' active';
-          else if (b.type === 'inhouse') activeClass = ' inhouse-active';
-          else if (b.type === 'focused_zen') activeClass = ' focused-zen-active';
-          else if (b.type === 'zen') activeClass = ' zen-active';
-          else if (b.type === 'exam2') activeClass = ' exam2-active';
-          else if (b.type === 'exam3') activeClass = ' exam3-active';
-          else if (b.type === 'exam4') activeClass = ' exam4-active';
-        }
-        btn.className = 'track-btn' + activeClass;
-        btn.onclick = () => switchTrack(b.id);
-        btn.innerHTML = `
-          <span>${b.icon}</span>
-          <span>${b.label}</span>
-          ${b.badge ? `<span class="zen-pill-badge">${b.badge}</span>` : ''}
-        `;
-        container.appendChild(btn);
-      });
+      return banks;
+    }
 
-      updateBankScrubber();
-      centerActiveBankPill();
-      updateSliderArrows();
+    function positionBankDropdown() {
+      const trigger = document.getElementById('bankDropdownTrigger');
+      const menu = document.getElementById('bankDropdownMenu');
+      if (!trigger || !menu) return;
+      const rect = trigger.getBoundingClientRect();
+      const menuWidth = Math.min(360, Math.max(280, rect.width));
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - menuWidth - 8));
+      menu.style.top = (rect.bottom + 6) + 'px';
+      menu.style.left = left + 'px';
+      menu.style.minWidth = menuWidth + 'px';
+    }
+
+    function closeBankDropdown() {
+      const trigger = document.getElementById('bankDropdownTrigger');
+      const menu = document.getElementById('bankDropdownMenu');
+      if (trigger) {
+        trigger.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+      if (menu) menu.classList.remove('open');
+    }
+
+    function toggleBankDropdown(e) {
+      if (e) e.stopPropagation();
+      const trigger = document.getElementById('bankDropdownTrigger');
+      const menu = document.getElementById('bankDropdownMenu');
+      if (!trigger || !menu) return;
+      const isOpen = menu.classList.contains('open');
+      if (isOpen) {
+        closeBankDropdown();
+      } else {
+        positionBankDropdown();
+        menu.classList.add('open');
+        trigger.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    function initBankSliderEvents() {
+      if (window._bankDropdownEventsInit) return;
+      window._bankDropdownEventsInit = true;
+      // Ensure menu lives directly under body so no ancestor stacking/overflow can ever clip it
+      const menu = document.getElementById('bankDropdownMenu');
+      if (menu && menu.parentElement !== document.body) {
+        document.body.appendChild(menu);
+      }
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('bankDropdownWrap');
+        const menuEl = document.getElementById('bankDropdownMenu');
+        if (wrap && wrap.contains(e.target)) return;
+        if (menuEl && menuEl.contains(e.target)) return;
+        closeBankDropdown();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeBankDropdown();
+      });
+      window.addEventListener('resize', () => {
+        const menuEl = document.getElementById('bankDropdownMenu');
+        if (menuEl && menuEl.classList.contains('open')) positionBankDropdown();
+      });
+    }
+
+    // No-op shims for backward compatibility
+    function slideBanks() {}
+    function updateSliderArrows() {}
+    function onBankRangeSlide() {}
+    function updateBankScrubber() {}
+    function centerActiveBankPill() {}
+    window.slideBanks = slideBanks;
+    window.onBankRangeSlide = onBankRangeSlide;
+    window.toggleBankDropdown = toggleBankDropdown;
+    window.closeBankDropdown = closeBankDropdown;
+
+    function renderBankSwitcher() {
+      const trigger = document.getElementById('bankDropdownTrigger');
+      const iconEl = document.getElementById('bankDropdownIcon');
+      const labelEl = document.getElementById('bankDropdownLabel');
+      const menu = document.getElementById('bankDropdownMenu');
+      if (!trigger || !menu) return;
+
+      const banks = getVisibleBanks();
+      const activeBank = banks.find(b => b.id === currentTrack || (b.id === 'exam2_zen' && currentTrack === 'exam2')) || banks[0];
+
+      if (activeBank) {
+        if (iconEl) iconEl.textContent = activeBank.icon || '📝';
+        if (labelEl) labelEl.textContent = activeBank.label || 'Select Mode';
+        let activeClass = '';
+        if (activeBank.type === 'sim') activeClass = ' active';
+        else if (activeBank.type === 'inhouse') activeClass = ' inhouse-active';
+        else if (activeBank.type === 'focused_zen') activeClass = ' focused-zen-active';
+        else if (activeBank.type === 'zen') activeClass = ' zen-active';
+        else if (activeBank.type === 'exam2') activeClass = ' exam2-active';
+        else if (activeBank.type === 'exam3') activeClass = ' exam3-active';
+        else if (activeBank.type === 'exam4') activeClass = ' exam4-active';
+        const isOpen = menu.classList.contains('open');
+        trigger.className = 'bank-dropdown-trigger' + activeClass + (isOpen ? ' open' : '');
+      }
+
+      const examTitleMap = { exam1: 'Exam 1 Modes', exam2: 'Exam 2 Modes', exam3: 'Exam 3 Modes', exam4: 'Exam 4 Modes' };
+      menu.innerHTML = `<div class="bank-dropdown-header"><span>${examTitleMap[currentExam] || 'Modes'}</span><span>${banks.length} banks</span></div>`;
+
+      banks.forEach(b => {
+        const isActive = (currentTrack === b.id || (b.id === 'exam2_zen' && currentTrack === 'exam2'));
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.id = 'trackBtn_' + b.id;
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        item.className = 'bank-dropdown-item' + (isActive ? ' is-selected' : '');
+        item.onclick = (e) => {
+          e.stopPropagation();
+          closeBankDropdown();
+          switchTrack(b.id);
+        };
+        item.innerHTML = `
+          <span class="bank-dropdown-item-icon">${b.icon}</span>
+          <span class="bank-dropdown-item-body">
+            <span class="bank-dropdown-item-title">${b.label}</span>
+            ${b.badge ? `<span class="bank-dropdown-item-sub">${b.badge}</span>` : ''}
+          </span>
+          ${isActive ? '<span class="bank-dropdown-item-check">✓</span>' : ''}
+        `;
+        menu.appendChild(item);
+      });
     }
 
     function switchTrack(newTrack) {
