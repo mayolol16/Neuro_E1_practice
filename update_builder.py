@@ -753,6 +753,26 @@ exam4_master_1125_categories = [
 exam4_master_1125_json_data_str = json.dumps(exam4_master_1125_questions, ensure_ascii=False)
 exam4_master_1125_categories_json_str = json.dumps(exam4_master_1125_categories, ensure_ascii=False)
 
+# Load Exam 4 Question Review 2025 (25 Questions from MS4 Question Review PPTX)
+exam4_qreview_2025_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exam4_qreview_2025_questions.json')
+with open(exam4_qreview_2025_path, 'r', encoding='utf-8') as f:
+    exam4_qreview_2025_questions = json.load(f)
+
+exam4_qreview_2025_categories = [
+    'Anxiety & Trauma',
+    'Personality & Conduct Disorders',
+    'Substance Use & Withdrawal',
+    'Psychosis & Antipsychotics',
+    'Ego & Defense Mechanisms',
+    'Depressive & Antidepressants',
+    'Bipolar & Mood Stabilizers',
+    'Suicide & Somatic Disorders',
+    'Child Psychiatry (ADHD)'
+]
+
+exam4_qreview_2025_json_data_str = json.dumps(exam4_qreview_2025_questions, ensure_ascii=False)
+exam4_qreview_2025_categories_json_str = json.dumps(exam4_qreview_2025_categories, ensure_ascii=False)
+
 # Exam 3 In House c2 (In House c2: 100 Questions)
 exam3_inhouse_c2_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exam3_inhouse_c2_questions.json')
 with open(exam3_inhouse_c2_path, 'r', encoding='utf-8') as f:
@@ -4242,6 +4262,8 @@ html_template = """<!DOCTYPE html>
     const exam4Step1180Categories = """ + exam4_step1_180_categories_json_str + """;
     const rawExam4Master1125Questions = """ + exam4_master_1125_json_data_str + """;
     const exam4Master1125Categories = """ + exam4_master_1125_categories_json_str + """;
+    const rawExam4QReview2025Questions = """ + exam4_qreview_2025_json_data_str + """;
+    const exam4QReview2025Categories = """ + exam4_qreview_2025_categories_json_str + """;
 
 
     // ACTIVE TRACK: 'focused_zen' (320 Qs from Study Guide), 'exam' (125 Qs), or 'zen' (320 Qs)
@@ -4495,12 +4517,19 @@ html_template = """<!DOCTYPE html>
           icon: '🏆',
           badge: '22 Lectures • Full Exam 4',
           type: 'exam4'
+        },
+        {
+          id: 'exam4_qreview_2025',
+          label: 'Question Review 2025 (25 Qs)',
+          icon: '📋',
+          badge: 'MS4 Review • 9 Topics',
+          type: 'exam4'
         }
       ]
     };
 
     function isExam4Track(track) {
-      return track === 'exam4' || track === 'exam4_psych_practice' || track === 'exam4_inhouse_150' || track === 'exam4_quiz2' || track === 'exam4_step1_180' || track === 'exam4_master_1125' || (Boolean(track) && track.startsWith('exam4_'));
+      return track === 'exam4' || track === 'exam4_psych_practice' || track === 'exam4_inhouse_150' || track === 'exam4_quiz2' || track === 'exam4_step1_180' || track === 'exam4_master_1125' || track === 'exam4_qreview_2025' || (Boolean(track) && track.startsWith('exam4_'));
     }
 
     function isExam3Track(track) {
@@ -4516,6 +4545,7 @@ html_template = """<!DOCTYPE html>
     }
 
     function getCategoriesForTrack() {
+      if (currentTrack === 'exam4_qreview_2025') return exam4QReview2025Categories;
       if (currentTrack === 'exam4_master_1125') return exam4Master1125Categories;
       if (currentTrack === 'exam4_step1_180') return exam4Step1180Categories;
       if (currentTrack === 'exam4_quiz2') return exam4Quiz2Categories;
@@ -4902,7 +4932,16 @@ html_template = """<!DOCTYPE html>
 
       timerDisplay.classList.remove('zen', 'focused-zen', 'inhouse', 'exam2', 'exam3', 'exam4');
 
-      if (currentTrack === 'exam4_master_1125') {
+      if (currentTrack === 'exam4_qreview_2025') {
+        zenTray.style.display = 'flex';
+        trayIcon.textContent = '📋';
+        trayLabelText.textContent = 'Review Topics:';
+        trackTag.style.display = 'inline-block';
+        trackTag.className = 'q-track-tag exam4';
+        trackTag.textContent = '📋 Question Review 2025 (25 Qs)';
+        timerDisplay.classList.add('exam4');
+        sidebarTitle.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/></svg> Review Topics (9)`;
+      } else if (currentTrack === 'exam4_master_1125') {
         zenTray.style.display = 'flex';
         trayIcon.textContent = '🏆';
         trayLabelText.textContent = 'E4 Lectures:';
@@ -5172,7 +5211,9 @@ html_template = """<!DOCTYPE html>
       updateOverallStats();
       renderCurrentQuestion();
 
-      const toastMsg = currentTrack === 'exam4_master_1125'
+      const toastMsg = currentTrack === 'exam4_qreview_2025'
+        ? 'Exam 4: Loaded 📋 Question Review 2025 (25 Qs - MS4 Review)'
+        : currentTrack === 'exam4_master_1125'
         ? 'Exam 4: Loaded 🏆 Master Step 1 (1125 Qs - 22 Lectures)'
         : currentTrack === 'exam4_step1_180'
         ? 'Exam 4: Loaded ⚡ Step 1-Style (180 Qs - 9 Topics)'
@@ -5234,6 +5275,7 @@ html_template = """<!DOCTYPE html>
 
     // Centralized storage prefix resolver ensuring 100% consistency across all tracks
     function getStoragePrefix(track = currentTrack) {
+      if (track === 'exam4_qreview_2025') return 'usmle_exam4_qreview_2025_';
       if (track === 'exam4_master_1125') return 'usmle_exam4_master_1125_';
       if (track === 'exam4_step1_180') return 'usmle_exam4_step1_180_';
       if (track === 'exam4_quiz2') return 'usmle_exam4_quiz2_';
@@ -5270,7 +5312,9 @@ html_template = """<!DOCTYPE html>
       const storagePrefix = getStoragePrefix(currentTrack);
       let rawData = rawExamQuestions;
 
-      if (currentTrack === 'exam4_master_1125') {
+      if (currentTrack === 'exam4_qreview_2025') {
+        rawData = rawExam4QReview2025Questions;
+      } else if (currentTrack === 'exam4_master_1125') {
         rawData = rawExam4Master1125Questions;
       } else if (currentTrack === 'exam4_step1_180') {
         rawData = rawExam4Step1180Questions;
@@ -6277,7 +6321,9 @@ html_template = """<!DOCTYPE html>
       document.getElementById('reportCorrectCount').textContent = totalCorrect.toString();
       document.getElementById('reportIncorrectCount').textContent = totalIncorrect.toString();
 
-      const reportTitle = currentTrack === 'exam4_master_1125'
+      const reportTitle = currentTrack === 'exam4_qreview_2025'
+        ? '📋 Exam 4 Question Review 2025 (25 Qs) Score Report'
+        : currentTrack === 'exam4_master_1125'
         ? '🏆 Exam 4 Master Step 1 (1125 Qs) Score Report'
         : currentTrack === 'exam4_step1_180'
         ? '⚡ Exam 4 Step 1-Style (180 Qs) Score Report'
@@ -7821,7 +7867,9 @@ html_template = """<!DOCTYPE html>
 
       if (currentIndex > 0) {
         setTimeout(() => {
-          const trackLabel = currentTrack === 'exam4_master_1125'
+          const trackLabel = currentTrack === 'exam4_qreview_2025'
+            ? 'Exam 4 Question Review 2025 (25 Qs)'
+            : currentTrack === 'exam4_master_1125'
             ? 'Exam 4 Master Step 1 (1125 Qs)'
             : currentTrack === 'exam4_step1_180'
             ? 'Exam 4 Step 1-Style (180 Qs)'
