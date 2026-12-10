@@ -804,6 +804,16 @@ exam4_blueprint_210_categories = [
 exam4_blueprint_210_json_data_str = json.dumps(exam4_blueprint_210_questions, ensure_ascii=False)
 exam4_blueprint_210_categories_json_str = json.dumps(exam4_blueprint_210_categories, ensure_ascii=False)
 
+# Load Exam 4 Blueprint Set 2 (210 Questions, 20 Topics, shape-balanced)
+exam4_blueprint_set2_210_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exam4_blueprint_set2_210_questions.json')
+with open(exam4_blueprint_set2_210_path, 'r', encoding='utf-8') as f:
+    exam4_blueprint_set2_210_questions = json.load(f)
+
+exam4_blueprint_set2_210_categories = list(exam4_blueprint_210_categories)
+
+exam4_blueprint_set2_210_json_data_str = json.dumps(exam4_blueprint_set2_210_questions, ensure_ascii=False)
+exam4_blueprint_set2_210_categories_json_str = json.dumps(exam4_blueprint_set2_210_categories, ensure_ascii=False)
+
 # Exam 3 In House c2 (In House c2: 100 Questions)
 exam3_inhouse_c2_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exam3_inhouse_c2_questions.json')
 with open(exam3_inhouse_c2_path, 'r', encoding='utf-8') as f:
@@ -4297,6 +4307,8 @@ html_template = """<!DOCTYPE html>
     const exam4QReview2025Categories = """ + exam4_qreview_2025_categories_json_str + """;
     const rawExam4Blueprint210Questions = """ + exam4_blueprint_210_json_data_str + """;
     const exam4Blueprint210Categories = """ + exam4_blueprint_210_categories_json_str + """;
+    const rawExam4BlueprintSet2Questions = """ + exam4_blueprint_set2_210_json_data_str + """;
+    const exam4BlueprintSet2Categories = """ + exam4_blueprint_set2_210_categories_json_str + """;
 
 
     // ACTIVE TRACK: 'focused_zen' (320 Qs from Study Guide), 'exam' (125 Qs), or 'zen' (320 Qs)
@@ -4564,12 +4576,19 @@ html_template = """<!DOCTYPE html>
           icon: '🎯',
           badge: '20 Topics • Weighted',
           type: 'exam4'
+        },
+        {
+          id: 'exam4_blueprint_set2_210',
+          label: 'Blueprint Set 2 (210 Qs)',
+          icon: '🔥',
+          badge: '20 Topics • Non-Overlapping',
+          type: 'exam4'
         }
       ]
     };
 
     function isExam4Track(track) {
-      return track === 'exam4' || track === 'exam4_psych_practice' || track === 'exam4_inhouse_150' || track === 'exam4_quiz2' || track === 'exam4_step1_180' || track === 'exam4_master_1125' || track === 'exam4_qreview_2025' || track === 'exam4_blueprint_210' || (Boolean(track) && track.startsWith('exam4_'));
+      return track === 'exam4' || track === 'exam4_psych_practice' || track === 'exam4_inhouse_150' || track === 'exam4_quiz2' || track === 'exam4_step1_180' || track === 'exam4_master_1125' || track === 'exam4_qreview_2025' || track === 'exam4_blueprint_210' || track === 'exam4_blueprint_set2_210' || (Boolean(track) && track.startsWith('exam4_'));
     }
 
     function isExam3Track(track) {
@@ -4585,6 +4604,7 @@ html_template = """<!DOCTYPE html>
     }
 
     function getCategoriesForTrack() {
+      if (currentTrack === 'exam4_blueprint_set2_210') return exam4BlueprintSet2Categories;
       if (currentTrack === 'exam4_blueprint_210') return exam4Blueprint210Categories;
       if (currentTrack === 'exam4_qreview_2025') return exam4QReview2025Categories;
       if (currentTrack === 'exam4_master_1125') return exam4Master1125Categories;
@@ -4973,7 +4993,16 @@ html_template = """<!DOCTYPE html>
 
       timerDisplay.classList.remove('zen', 'focused-zen', 'inhouse', 'exam2', 'exam3', 'exam4');
 
-      if (currentTrack === 'exam4_blueprint_210') {
+      if (currentTrack === 'exam4_blueprint_set2_210') {
+        zenTray.style.display = 'flex';
+        trayIcon.textContent = '🔥';
+        trayLabelText.textContent = 'Set 2 Topics:';
+        trackTag.style.display = 'inline-block';
+        trackTag.className = 'q-track-tag exam4';
+        trackTag.textContent = '🔥 Blueprint Set 2 (210 Qs)';
+        timerDisplay.classList.add('exam4');
+        sidebarTitle.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/></svg> Blueprint Set 2 (20)`;
+      } else if (currentTrack === 'exam4_blueprint_210') {
         zenTray.style.display = 'flex';
         trayIcon.textContent = '🎯';
         trayLabelText.textContent = 'Blueprint Topics:';
@@ -5261,7 +5290,9 @@ html_template = """<!DOCTYPE html>
       updateOverallStats();
       renderCurrentQuestion();
 
-      const toastMsg = currentTrack === 'exam4_blueprint_210'
+      const toastMsg = currentTrack === 'exam4_blueprint_set2_210'
+        ? 'Exam 4: Loaded 🔥 Blueprint Set 2 (210 Qs - 20 Topics)'
+        : currentTrack === 'exam4_blueprint_210'
         ? 'Exam 4: Loaded 🎯 Blueprint Practice (210 Qs - 20 Topics)'
         : currentTrack === 'exam4_qreview_2025'
         ? 'Exam 4: Loaded 📋 Question Review 2025 (25 Qs - MS4 Review)'
@@ -5327,6 +5358,7 @@ html_template = """<!DOCTYPE html>
 
     // Centralized storage prefix resolver ensuring 100% consistency across all tracks
     function getStoragePrefix(track = currentTrack) {
+      if (track === 'exam4_blueprint_set2_210') return 'usmle_exam4_blueprint_set2_210_';
       if (track === 'exam4_blueprint_210') return 'usmle_exam4_blueprint_210_';
       if (track === 'exam4_qreview_2025') return 'usmle_exam4_qreview_2025_';
       if (track === 'exam4_master_1125') return 'usmle_exam4_master_1125_';
@@ -5365,7 +5397,9 @@ html_template = """<!DOCTYPE html>
       const storagePrefix = getStoragePrefix(currentTrack);
       let rawData = rawExamQuestions;
 
-      if (currentTrack === 'exam4_blueprint_210') {
+      if (currentTrack === 'exam4_blueprint_set2_210') {
+        rawData = rawExam4BlueprintSet2Questions;
+      } else if (currentTrack === 'exam4_blueprint_210') {
         rawData = rawExam4Blueprint210Questions;
       } else if (currentTrack === 'exam4_qreview_2025') {
         rawData = rawExam4QReview2025Questions;
@@ -6376,7 +6410,9 @@ html_template = """<!DOCTYPE html>
       document.getElementById('reportCorrectCount').textContent = totalCorrect.toString();
       document.getElementById('reportIncorrectCount').textContent = totalIncorrect.toString();
 
-      const reportTitle = currentTrack === 'exam4_blueprint_210'
+      const reportTitle = currentTrack === 'exam4_blueprint_set2_210'
+        ? '🔥 Exam 4 Blueprint Set 2 (210 Qs) Score Report'
+        : currentTrack === 'exam4_blueprint_210'
         ? '🎯 Exam 4 Blueprint Practice (210 Qs) Score Report'
         : currentTrack === 'exam4_qreview_2025'
         ? '📋 Exam 4 Question Review 2025 (25 Qs) Score Report'
@@ -7924,7 +7960,9 @@ html_template = """<!DOCTYPE html>
 
       if (currentIndex > 0) {
         setTimeout(() => {
-          const trackLabel = currentTrack === 'exam4_blueprint_210'
+          const trackLabel = currentTrack === 'exam4_blueprint_set2_210'
+            ? 'Exam 4 Blueprint Set 2 (210 Qs)'
+            : currentTrack === 'exam4_blueprint_210'
             ? 'Exam 4 Blueprint Practice (210 Qs)'
             : currentTrack === 'exam4_qreview_2025'
             ? 'Exam 4 Question Review 2025 (25 Qs)'
