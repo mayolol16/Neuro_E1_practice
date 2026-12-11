@@ -814,6 +814,20 @@ exam4_blueprint_set2_210_categories = list(exam4_blueprint_210_categories)
 exam4_blueprint_set2_210_json_data_str = json.dumps(exam4_blueprint_set2_210_questions, ensure_ascii=False)
 exam4_blueprint_set2_210_categories_json_str = json.dumps(exam4_blueprint_set2_210_categories, ensure_ascii=False)
 
+# Load NBME Neurology Practice Exams (210 Questions across 3 x 70Q exams, shape-balanced)
+nbme_neuro_210_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nbme_neuro_210_questions.json')
+with open(nbme_neuro_210_path, 'r', encoding='utf-8') as f:
+    nbme_neuro_210_questions = json.load(f)
+
+nbme_neuro_210_categories = [
+    'NBME Neuro Exam 1',
+    'NBME Neuro Exam 2',
+    'NBME Neuro Exam 3'
+]
+
+nbme_neuro_210_json_data_str = json.dumps(nbme_neuro_210_questions, ensure_ascii=False)
+nbme_neuro_210_categories_json_str = json.dumps(nbme_neuro_210_categories, ensure_ascii=False)
+
 # Exam 3 In House c2 (In House c2: 100 Questions)
 exam3_inhouse_c2_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exam3_inhouse_c2_questions.json')
 with open(exam3_inhouse_c2_path, 'r', encoding='utf-8') as f:
@@ -1040,6 +1054,36 @@ html_template = """<!DOCTYPE html>
       color: #fda4af;
     }
 
+    .exam-tab-btn.active-nbme {
+      background: linear-gradient(135deg, #f59e0b, #eab308, #d97706);
+      color: #0f172a;
+      font-weight: 800;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+    }
+
+    .tag.nbme, .q-track-tag.nbme {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .cat-chip.nbme-cat, .cat-item.nbme-cat {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.25);
+      color: #fde68a;
+    }
+    .cat-chip.nbme-cat.active, .cat-item.nbme-cat.active {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #f59e0b;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    }
+
+    .timer-display.nbme {
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
     @keyframes unlockPulse {
       0% { transform: scale(0.9); box-shadow: 0 0 0 rgba(16, 185, 129, 0.7); }
       50% { transform: scale(1.08); box-shadow: 0 0 16px rgba(16, 185, 129, 0.9); }
@@ -1175,6 +1219,12 @@ html_template = """<!DOCTYPE html>
     .bank-dropdown-trigger.exam4-active {
       background: linear-gradient(135deg, #14b8a6, #0d9488);
       color: #ffffff;
+      border-color: transparent;
+    }
+
+    .bank-dropdown-trigger.nbme-active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
       border-color: transparent;
     }
 
@@ -3871,6 +3921,10 @@ html_template = """<!DOCTYPE html>
           <span>🛋️</span>
           <span>Exam 4</span>
         </button>
+        <button id="nbmeTabBtn" class="exam-tab-btn" onclick="selectExam('nbme')" title="NBME Final Practice Exams (Neurology 210 Qs)">
+          <span>🩺</span>
+          <span>NBME</span>
+        </button>
       </div>
 
       <div class="switcher-separator"></div>
@@ -4309,6 +4363,11 @@ html_template = """<!DOCTYPE html>
     const exam4Blueprint210Categories = """ + exam4_blueprint_210_categories_json_str + """;
     const rawExam4BlueprintSet2Questions = """ + exam4_blueprint_set2_210_json_data_str + """;
     const exam4BlueprintSet2Categories = """ + exam4_blueprint_set2_210_categories_json_str + """;
+    const rawNbmeNeuroAllQuestions = """ + nbme_neuro_210_json_data_str + """;
+    const nbmeNeuroAllCategories = """ + nbme_neuro_210_categories_json_str + """;
+    const rawNbmeNeuroE1Questions = rawNbmeNeuroAllQuestions.filter(q => q.part === 1);
+    const rawNbmeNeuroE2Questions = rawNbmeNeuroAllQuestions.filter(q => q.part === 2);
+    const rawNbmeNeuroE3Questions = rawNbmeNeuroAllQuestions.filter(q => q.part === 3);
 
 
     // ACTIVE TRACK: 'focused_zen' (320 Qs from Study Guide), 'exam' (125 Qs), or 'zen' (320 Qs)
@@ -4584,8 +4643,42 @@ html_template = """<!DOCTYPE html>
           badge: '20 Topics • Non-Overlapping',
           type: 'exam4'
         }
+      ],
+      nbme: [
+        {
+          id: 'nbme_neuro_all',
+          label: 'NBME Neuro All 3 (210 Qs)',
+          icon: '🏆',
+          badge: '3 Exams • Full Blueprint',
+          type: 'nbme'
+        },
+        {
+          id: 'nbme_neuro_e1',
+          label: 'NBME Neuro Exam 1 (70 Qs)',
+          icon: '🩺',
+          badge: '70Q Timed Block • Form 1',
+          type: 'nbme'
+        },
+        {
+          id: 'nbme_neuro_e2',
+          label: 'NBME Neuro Exam 2 (70 Qs)',
+          icon: '🩺',
+          badge: '70Q Timed Block • Form 2',
+          type: 'nbme'
+        },
+        {
+          id: 'nbme_neuro_e3',
+          label: 'NBME Neuro Exam 3 (70 Qs)',
+          icon: '🩺',
+          badge: '70Q Timed Block • Form 3',
+          type: 'nbme'
+        }
       ]
     };
+
+    function isNbmeTrack(track) {
+      return track === 'nbme' || (Boolean(track) && track.startsWith('nbme_'));
+    }
 
     function isExam4Track(track) {
       return track === 'exam4' || track === 'exam4_psych_practice' || track === 'exam4_inhouse_150' || track === 'exam4_quiz2' || track === 'exam4_step1_180' || track === 'exam4_master_1125' || track === 'exam4_qreview_2025' || track === 'exam4_blueprint_210' || track === 'exam4_blueprint_set2_210' || (Boolean(track) && track.startsWith('exam4_'));
@@ -4604,6 +4697,10 @@ html_template = """<!DOCTYPE html>
     }
 
     function getCategoriesForTrack() {
+      if (currentTrack === 'nbme_neuro_e1') return ['NBME Neuro Exam 1'];
+      if (currentTrack === 'nbme_neuro_e2') return ['NBME Neuro Exam 2'];
+      if (currentTrack === 'nbme_neuro_e3') return ['NBME Neuro Exam 3'];
+      if (isNbmeTrack(currentTrack)) return nbmeNeuroAllCategories;
       if (currentTrack === 'exam4_blueprint_set2_210') return exam4BlueprintSet2Categories;
       if (currentTrack === 'exam4_blueprint_210') return exam4Blueprint210Categories;
       if (currentTrack === 'exam4_qreview_2025') return exam4QReview2025Categories;
@@ -4777,14 +4874,19 @@ html_template = """<!DOCTYPE html>
       const e2Tab = document.getElementById('exam2TabBtn');
       const e3Tab = document.getElementById('exam3TabBtn');
       const e4Tab = document.getElementById('exam4TabBtn');
+      const nbmeTab = document.getElementById('nbmeTabBtn');
       if (e1Tab) e1Tab.className = 'exam-tab-btn' + (currentExam === 'exam1' ? ' active-exam1' : '');
       if (e2Tab) e2Tab.className = 'exam-tab-btn' + (currentExam === 'exam2' ? ' active-exam2' : '');
       if (e3Tab) e3Tab.className = 'exam-tab-btn' + (currentExam === 'exam3' ? ' active-exam3' : '');
       if (e4Tab) e4Tab.className = 'exam-tab-btn' + (currentExam === 'exam4' ? ' active-exam4' : '');
+      if (nbmeTab) nbmeTab.className = 'exam-tab-btn' + (currentExam === 'nbme' ? ' active-nbme' : '');
 
       // Pick active bank for this exam with strict validation
       let targetBank = null;
-      if (currentExam === 'exam4') {
+      if (currentExam === 'nbme') {
+        targetBank = localStorage.getItem('usmle_nbme_active_bank') || 'nbme_neuro_all';
+        if (!isNbmeTrack(targetBank)) targetBank = 'nbme_neuro_all';
+      } else if (currentExam === 'exam4') {
         targetBank = localStorage.getItem('usmle_exam4_active_bank') || 'exam4_psych_practice';
         if (!isExam4Track(targetBank)) targetBank = 'exam4_psych_practice';
       } else if (currentExam === 'exam3') {
@@ -4795,7 +4897,7 @@ html_template = """<!DOCTYPE html>
         if (!isExam2Track(targetBank)) targetBank = 'exam2_zen';
       } else {
         targetBank = localStorage.getItem('usmle_exam1_active_bank') || 'inhouse';
-        if (isExam2Track(targetBank) || isExam3Track(targetBank) || isExam4Track(targetBank)) targetBank = 'inhouse';
+        if (isNbmeTrack(targetBank) || isExam2Track(targetBank) || isExam3Track(targetBank) || isExam4Track(targetBank)) targetBank = 'inhouse';
       }
       switchTrack(targetBank);
     }
@@ -4905,11 +5007,12 @@ html_template = """<!DOCTYPE html>
         else if (activeBank.type === 'exam2') activeClass = ' exam2-active';
         else if (activeBank.type === 'exam3') activeClass = ' exam3-active';
         else if (activeBank.type === 'exam4') activeClass = ' exam4-active';
+        else if (activeBank.type === 'nbme') activeClass = ' nbme-active';
         const isOpen = menu.classList.contains('open');
         trigger.className = 'bank-dropdown-trigger' + activeClass + (isOpen ? ' open' : '');
       }
 
-      const examTitleMap = { exam1: 'Exam 1 Modes', exam2: 'Exam 2 Modes', exam3: 'Exam 3 Modes', exam4: 'Exam 4 Modes' };
+      const examTitleMap = { exam1: 'Exam 1 Modes', exam2: 'Exam 2 Modes', exam3: 'Exam 3 Modes', exam4: 'Exam 4 Modes', nbme: 'NBME Practice Exams' };
       menu.innerHTML = `<div class="bank-dropdown-header"><span>${examTitleMap[currentExam] || 'Modes'}</span><span>${banks.length} banks</span></div>`;
 
       banks.forEach(b => {
@@ -4946,7 +5049,10 @@ html_template = """<!DOCTYPE html>
       }
       saveState();
 
-      if (isExam4Track(newTrack)) {
+      if (isNbmeTrack(newTrack)) {
+        currentExam = 'nbme';
+        safeSetItem('usmle_nbme_active_bank', newTrack);
+      } else if (isExam4Track(newTrack)) {
         currentExam = 'exam4';
         safeSetItem('usmle_exam4_active_bank', newTrack);
       } else if (isExam3Track(newTrack)) {
@@ -4975,10 +5081,12 @@ html_template = """<!DOCTYPE html>
       const e2Tab = document.getElementById('exam2TabBtn');
       const e3Tab = document.getElementById('exam3TabBtn');
       const e4Tab = document.getElementById('exam4TabBtn');
+      const nbmeTab = document.getElementById('nbmeTabBtn');
       if (e1Tab) e1Tab.className = 'exam-tab-btn' + (currentExam === 'exam1' ? ' active-exam1' : '');
       if (e2Tab) e2Tab.className = 'exam-tab-btn' + (currentExam === 'exam2' ? ' active-exam2' : '');
       if (e3Tab) e3Tab.className = 'exam-tab-btn' + (currentExam === 'exam3' ? ' active-exam3' : '');
       if (e4Tab) e4Tab.className = 'exam-tab-btn' + (currentExam === 'exam4' ? ' active-exam4' : '');
+      if (nbmeTab) nbmeTab.className = 'exam-tab-btn' + (currentExam === 'nbme' ? ' active-nbme' : '');
 
       // Re-render level 2 bank pills with new active state
       renderBankSwitcher();
@@ -4991,9 +5099,39 @@ html_template = """<!DOCTYPE html>
       const sidebarTitle = document.getElementById('sidebarTitle');
       const timerDisplay = document.getElementById('timerDisplay');
 
-      timerDisplay.classList.remove('zen', 'focused-zen', 'inhouse', 'exam2', 'exam3', 'exam4');
+      timerDisplay.classList.remove('zen', 'focused-zen', 'inhouse', 'exam2', 'exam3', 'exam4', 'nbme');
 
-      if (currentTrack === 'exam4_blueprint_set2_210') {
+      if (currentTrack === 'nbme_neuro_e1') {
+        zenTray.style.display = 'none';
+        trackTag.style.display = 'inline-block';
+        trackTag.className = 'q-track-tag nbme';
+        trackTag.textContent = '🩺 NBME Neuro Exam 1 (70 Qs)';
+        timerDisplay.classList.add('nbme');
+        sidebarTitle.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/></svg> NBME Neuro Exam 1`;
+      } else if (currentTrack === 'nbme_neuro_e2') {
+        zenTray.style.display = 'none';
+        trackTag.style.display = 'inline-block';
+        trackTag.className = 'q-track-tag nbme';
+        trackTag.textContent = '🩺 NBME Neuro Exam 2 (70 Qs)';
+        timerDisplay.classList.add('nbme');
+        sidebarTitle.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/></svg> NBME Neuro Exam 2`;
+      } else if (currentTrack === 'nbme_neuro_e3') {
+        zenTray.style.display = 'none';
+        trackTag.style.display = 'inline-block';
+        trackTag.className = 'q-track-tag nbme';
+        trackTag.textContent = '🩺 NBME Neuro Exam 3 (70 Qs)';
+        timerDisplay.classList.add('nbme');
+        sidebarTitle.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/></svg> NBME Neuro Exam 3`;
+      } else if (isNbmeTrack(currentTrack)) {
+        zenTray.style.display = 'flex';
+        trayIcon.textContent = '🏆';
+        trayLabelText.textContent = 'NBME Exams:';
+        trackTag.style.display = 'inline-block';
+        trackTag.className = 'q-track-tag nbme';
+        trackTag.textContent = '🏆 NBME Neuro All 3 (210 Qs)';
+        timerDisplay.classList.add('nbme');
+        sidebarTitle.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/></svg> NBME Neuro Exams (3)`;
+      } else if (currentTrack === 'exam4_blueprint_set2_210') {
         zenTray.style.display = 'flex';
         trayIcon.textContent = '🔥';
         trayLabelText.textContent = 'Set 2 Topics:';
@@ -5282,7 +5420,7 @@ html_template = """<!DOCTYPE html>
       filterIncorrectOnly = false;
 
       loadTrackState();
-      if (isExam4Track(currentTrack) || isExam3Track(currentTrack) || currentTrack === 'exam2_set3' || currentTrack === 'exam2_set2' || currentTrack === 'exam2_deep' || currentTrack === 'exam2_replicate' || currentTrack === 'exam2_inhouse2' || currentTrack === 'exam2_inhouse' || currentTrack === 'exam2_zen' || currentTrack === 'exam2' || currentTrack === 'exam2_pdf_practice' || currentTrack === 'inhouse' || currentTrack === 'focused_zen' || currentTrack === 'zen') {
+      if (isNbmeTrack(currentTrack) || isExam4Track(currentTrack) || isExam3Track(currentTrack) || currentTrack === 'exam2_set3' || currentTrack === 'exam2_set2' || currentTrack === 'exam2_deep' || currentTrack === 'exam2_replicate' || currentTrack === 'exam2_inhouse2' || currentTrack === 'exam2_inhouse' || currentTrack === 'exam2_zen' || currentTrack === 'exam2' || currentTrack === 'exam2_pdf_practice' || currentTrack === 'inhouse' || currentTrack === 'focused_zen' || currentTrack === 'zen') {
         renderZenTray();
       }
       applyFilter();
@@ -5290,7 +5428,15 @@ html_template = """<!DOCTYPE html>
       updateOverallStats();
       renderCurrentQuestion();
 
-      const toastMsg = currentTrack === 'exam4_blueprint_set2_210'
+      const toastMsg = currentTrack === 'nbme_neuro_e1'
+        ? 'NBME: Loaded 🩺 NBME Neuro Exam 1 (70 Qs)'
+        : currentTrack === 'nbme_neuro_e2'
+        ? 'NBME: Loaded 🩺 NBME Neuro Exam 2 (70 Qs)'
+        : currentTrack === 'nbme_neuro_e3'
+        ? 'NBME: Loaded 🩺 NBME Neuro Exam 3 (70 Qs)'
+        : isNbmeTrack(currentTrack)
+        ? 'NBME: Loaded 🏆 NBME Neuro All 3 Exams (210 Qs)'
+        : currentTrack === 'exam4_blueprint_set2_210'
         ? 'Exam 4: Loaded 🔥 Blueprint Set 2 (210 Qs - 20 Topics)'
         : currentTrack === 'exam4_blueprint_210'
         ? 'Exam 4: Loaded 🎯 Blueprint Practice (210 Qs - 20 Topics)'
@@ -5358,6 +5504,10 @@ html_template = """<!DOCTYPE html>
 
     // Centralized storage prefix resolver ensuring 100% consistency across all tracks
     function getStoragePrefix(track = currentTrack) {
+      if (track === 'nbme_neuro_e1') return 'usmle_nbme_neuro_e1_';
+      if (track === 'nbme_neuro_e2') return 'usmle_nbme_neuro_e2_';
+      if (track === 'nbme_neuro_e3') return 'usmle_nbme_neuro_e3_';
+      if (isNbmeTrack(track)) return 'usmle_nbme_neuro_all_';
       if (track === 'exam4_blueprint_set2_210') return 'usmle_exam4_blueprint_set2_210_';
       if (track === 'exam4_blueprint_210') return 'usmle_exam4_blueprint_210_';
       if (track === 'exam4_qreview_2025') return 'usmle_exam4_qreview_2025_';
@@ -5397,7 +5547,15 @@ html_template = """<!DOCTYPE html>
       const storagePrefix = getStoragePrefix(currentTrack);
       let rawData = rawExamQuestions;
 
-      if (currentTrack === 'exam4_blueprint_set2_210') {
+      if (currentTrack === 'nbme_neuro_e1') {
+        rawData = rawNbmeNeuroE1Questions;
+      } else if (currentTrack === 'nbme_neuro_e2') {
+        rawData = rawNbmeNeuroE2Questions;
+      } else if (currentTrack === 'nbme_neuro_e3') {
+        rawData = rawNbmeNeuroE3Questions;
+      } else if (isNbmeTrack(currentTrack)) {
+        rawData = rawNbmeNeuroAllQuestions;
+      } else if (currentTrack === 'exam4_blueprint_set2_210') {
         rawData = rawExam4BlueprintSet2Questions;
       } else if (currentTrack === 'exam4_blueprint_210') {
         rawData = rawExam4Blueprint210Questions;
@@ -6410,7 +6568,15 @@ html_template = """<!DOCTYPE html>
       document.getElementById('reportCorrectCount').textContent = totalCorrect.toString();
       document.getElementById('reportIncorrectCount').textContent = totalIncorrect.toString();
 
-      const reportTitle = currentTrack === 'exam4_blueprint_set2_210'
+      const reportTitle = currentTrack === 'nbme_neuro_e1'
+        ? '🩺 NBME Neuro Exam 1 (70 Qs) Score Report'
+        : currentTrack === 'nbme_neuro_e2'
+        ? '🩺 NBME Neuro Exam 2 (70 Qs) Score Report'
+        : currentTrack === 'nbme_neuro_e3'
+        ? '🩺 NBME Neuro Exam 3 (70 Qs) Score Report'
+        : isNbmeTrack(currentTrack)
+        ? '🏆 NBME Neuro All 3 Exams (210 Qs) Score Report'
+        : currentTrack === 'exam4_blueprint_set2_210'
         ? '🔥 Exam 4 Blueprint Set 2 (210 Qs) Score Report'
         : currentTrack === 'exam4_blueprint_210'
         ? '🎯 Exam 4 Blueprint Practice (210 Qs) Score Report'
@@ -7933,11 +8099,14 @@ html_template = """<!DOCTYPE html>
       const urlTrack = urlParams.get('track');
 
       let savedExam = urlExam || localStorage.getItem('usmle_active_exam') || 'exam1';
-      if (!['exam1', 'exam2', 'exam3', 'exam4'].includes(savedExam)) savedExam = 'exam1';
+      if (!['exam1', 'exam2', 'exam3', 'exam4', 'nbme'].includes(savedExam)) savedExam = 'exam1';
 
       let targetTrack = urlTrack;
       if (!targetTrack) {
-        if (savedExam === 'exam4') {
+        if (savedExam === 'nbme') {
+          targetTrack = localStorage.getItem('usmle_nbme_active_bank') || 'nbme_neuro_all';
+          if (!isNbmeTrack(targetTrack)) targetTrack = 'nbme_neuro_all';
+        } else if (savedExam === 'exam4') {
           targetTrack = localStorage.getItem('usmle_exam4_active_bank') || 'exam4_psych_practice';
           if (!isExam4Track(targetTrack)) targetTrack = 'exam4_psych_practice';
         } else if (savedExam === 'exam3') {
@@ -7948,7 +8117,7 @@ html_template = """<!DOCTYPE html>
           if (!isExam2Track(targetTrack)) targetTrack = 'exam2_zen';
         } else {
           targetTrack = localStorage.getItem('usmle_exam1_active_bank') || 'inhouse';
-          if (isExam2Track(targetTrack) || isExam3Track(targetTrack) || isExam4Track(targetTrack)) targetTrack = 'inhouse';
+          if (isNbmeTrack(targetTrack) || isExam2Track(targetTrack) || isExam3Track(targetTrack) || isExam4Track(targetTrack)) targetTrack = 'inhouse';
         }
       }
 
@@ -7960,7 +8129,15 @@ html_template = """<!DOCTYPE html>
 
       if (currentIndex > 0) {
         setTimeout(() => {
-          const trackLabel = currentTrack === 'exam4_blueprint_set2_210'
+          const trackLabel = currentTrack === 'nbme_neuro_e1'
+            ? 'NBME Neuro Exam 1 (70 Qs)'
+            : currentTrack === 'nbme_neuro_e2'
+            ? 'NBME Neuro Exam 2 (70 Qs)'
+            : currentTrack === 'nbme_neuro_e3'
+            ? 'NBME Neuro Exam 3 (70 Qs)'
+            : isNbmeTrack(currentTrack)
+            ? 'NBME Neuro All 3 (210 Qs)'
+            : currentTrack === 'exam4_blueprint_set2_210'
             ? 'Exam 4 Blueprint Set 2 (210 Qs)'
             : currentTrack === 'exam4_blueprint_210'
             ? 'Exam 4 Blueprint Practice (210 Qs)'
